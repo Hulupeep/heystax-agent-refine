@@ -1,4 +1,5 @@
 import express, { type Request, type Response } from "express";
+import { fileURLToPath } from "node:url";
 import { buildRefineComment, evaluateAction } from "./refine.js";
 import { extractContextIds, hasExistingCommentForDelivery, listComments, postComment, verifyAgentScopes } from "./heystax.js";
 import { verifyHookTunnelSignature } from "./signature.js";
@@ -124,7 +125,13 @@ app.post("/webhook", async (req: Request & { rawBody?: string }, res: Response) 
   }
 });
 
-const port = Number.parseInt(process.env.PORT ?? "8787", 10);
-app.listen(port, () => {
-  log("info", "heystax-agent-refine listening", { port });
-});
+export default app;
+
+const isDirectRun = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
+
+if (isDirectRun) {
+  const port = Number.parseInt(process.env.PORT ?? "8787", 10);
+  app.listen(port, () => {
+    log("info", "heystax-agent-refine listening", { port });
+  });
+}
